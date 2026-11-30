@@ -1,6 +1,9 @@
-import requests
-
 from disk_utils import load_json, get_snapshot_fname, save_json
+from download_utils import fetch_json_with_retry
+
+
+def get_app_list_url():
+    return "https://api.steampowered.com/IStoreService/GetAppList/v1/"
 
 
 def get_snapshot_url():
@@ -8,16 +11,35 @@ def get_snapshot_url():
     return f"https://raw.githubusercontent.com/woctezuma/steam-store-snapshots/main/{fname}"
 
 
-def download_snapshot():
-    print('Downloading')
-    response = requests.get(url=get_snapshot_url())
+def fetch_live_app_list(max_pages=100):
+    apps = list()
+    params = None
 
-    if response.ok:
-        data = response.json()
-        save_json(data, get_snapshot_fname())
-    else:
-        print("Status code: {}".format(response.status_code))
-        data = {"response": {"apps": []}}
+    for _ in range(max_pages):
+        data = fetch_json_with_retry(url=get_app_list_url(), params=params)
+        response = data.get("response", {})
+
+        apps += response.get("apps", [])
+
+        if not response.get("have_more_results"):
+            return {"response": {"apps": apps}}
+
+        params = {"last_appid": response.get("last_appid")}
+
+    raise RuntimeError(f"Live app list still incomplete after {max_pages} pages")
+
+
+def download_snapshot():
+    print("Downloading the live app list from the Steam API")
+
+    try:
+        data = fetch_live_app_list()
+    except RuntimeError:
+        print("Falling back to the GitHub snapshot")
+        data = fetch_json_with_retry(url=get_snapshot_url())
+
+    print("Downloaded {} apps".format(len(data["response"]["apps"])))
+    save_json(data, get_snapshot_fname())
 
     return data
 
