@@ -36,7 +36,6 @@ def save_npy(data, fname):
         fname,
         np.asarray(data, dtype=np.uint32),
         allow_pickle=False,
-        fix_imports=False,
     )
 
     return

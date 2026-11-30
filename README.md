@@ -22,6 +22,37 @@ To fetch a list of popular Steam appIDs, run:
 python fetch_popular_appids.py
 ```
 
+Optional arguments:
+
+```bash
+python fetch_popular_appids.py --num-pages 50 --num-apps 3000 --save-to-disk
+```
+
+- `--num-pages`: number of ranking pages fetched per endpoint (100 apps per page, default: 50)
+- `--num-apps`: number of top apps kept per endpoint before aggregation (default: 3000)
+- `--save-to-disk`: also save the aggregated appIDs to `data/app_ids.json` and `data/app_ids.npy`
+
+The list of known appIDs (with names) is downloaded from the [Steam API][steam-api] (`IStoreService/GetAppList`), with a fallback to the [snapshot][steam-snapshot] hosted on GitHub. The downloaded file is cached as `data/IStoreService.json`.
+
+## Output
+
+The script writes the following files to the `data/` folder:
+
+- `data/game-list.json`: the games to suggest in the web app, sorted by popularity (best rank across endpoints), as a list of `{"id", "name", "rank"}` objects
+- `data/app_ids.json` / `data/app_ids.npy`: the aggregated popular appIDs (only with `--save-to-disk`)
+- `data/intersected_app_ids.json` / `data/intersected_app_ids.npy`: the popular appIDs intersected with the known appIDs
+- `data/<endpoint>_<num_pages>.json`: cached rankings per endpoint (e.g. `followers_50.json`)
+
+A [GitHub Actions workflow][workflow-update] refreshes the data every week.
+
+## Testing
+
+Unit tests (no network access required, HTTP calls are mocked) can be run with:
+
+```bash
+python -m unittest discover -v
+```
+
 ## References
 
 - [`steam-store-snapshots`][steam-snapshot]: a comprehensive list of appIDs downloaded in January 2021
@@ -29,6 +60,10 @@ python fetch_popular_appids.py
 - [`steam-svelte-autocomplete`][steam-autocomplete]: a single-page app in Svelte to suggest completion of game names
 
 [steam-snapshot]: <https://github.com/woctezuma/steam-store-snapshots>
+
+[steam-api]: <https://api.steampowered.com/IStoreService/GetAppList/v1/>
+
+[workflow-update]: <https://github.com/woctezuma/steam-popular-appids/actions/workflows/update-data.yml>
 
 [github-gdc]: <https://github.com/woctezuma/gamedatacrunch>
 
