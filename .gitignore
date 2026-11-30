@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+
+# Downloaded caches (regenerated on demand)
+data/IStoreService.json
+data/intersected_app_ids.json
+data/intersected_app_ids.npy
