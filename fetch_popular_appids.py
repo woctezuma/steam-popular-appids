@@ -11,8 +11,8 @@ def aggregate_top_app_ids(endpoints, rankings, num_apps=3000, save_to_disk=False
         top_ranking = rankings[keyword][:num_apps]
 
         for app in top_ranking:
-            id = int(app["steam_appid"])
-            app_ids.add(id)
+            app_id = int(app["steam_appid"])
+            app_ids.add(app_id)
 
         print("[{}] #apps = {}".format(keyword, len(app_ids)))
 

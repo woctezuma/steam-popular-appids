@@ -1,5 +1,10 @@
+import os
+import time
+
 from disk_utils import load_json, get_snapshot_fname, save_json
 from download_utils import fetch_json_with_retry
+
+CACHE_MAX_AGE_SECONDS = 7 * 24 * 3600
 
 
 def get_app_list_url():
@@ -44,12 +49,21 @@ def download_snapshot():
     return data
 
 
-def load_snapshot():
+def is_cache_fresh(fname, max_age_seconds=CACHE_MAX_AGE_SECONDS):
     try:
-        data = load_json(get_snapshot_fname())
+        age_seconds = time.time() - os.path.getmtime(fname)
     except FileNotFoundError:
-        data = download_snapshot()
-    return data
+        return False
+    return age_seconds <= max_age_seconds
+
+
+def load_snapshot(max_age_seconds=CACHE_MAX_AGE_SECONDS):
+    fname = get_snapshot_fname()
+
+    if is_cache_fresh(fname, max_age_seconds=max_age_seconds):
+        return load_json(fname)
+
+    return download_snapshot()
 
 
 def load_snapshot_app_ids():

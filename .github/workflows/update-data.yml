@@ -19,8 +19,14 @@ jobs:
           python-version: "3.x"
       - name: Install dependencies
         run: pip install -r requirements.txt
+      - name: Run unit tests
+        run: python -m unittest discover -v
       - name: Fetch popular appIDs
-        run: python fetch_popular_appids.py --save-to-disk
+        run: |
+          if [ -f data/game-list.json ]; then cp data/game-list.json /tmp/game-list.previous.json; fi
+          python fetch_popular_appids.py --save-to-disk
+      - name: Validate exported data
+        run: python validate_data.py data/game-list.json --previous /tmp/game-list.previous.json
       - name: Commit updated data
         run: |
           git config user.name "github-actions[bot]"
